@@ -7,16 +7,18 @@ function plots(parms,y,dt,t)
     dqr = @(s) Path_obj.dqr(s);
     ddqr = @(s) Path_obj.ddqr(s);
     
-    q = zeros(n,length(t));
-    dq = zeros(n,length(t));
-    ddq = zeros(n,length(t));
-    Jerk = zeros(n,length(t));
+    s = 0:0.01:4;
+    q = zeros(n,length(s));
+    dq = zeros(n,length(s));
+    ddq = zeros(n,length(s));
+    Jerk = zeros(n,length(s));
+    
     
     ddq_last = zeros(n,1);
-    for k = 1:length(t)
-        q(:,k) = qr(t(k));
-        dq(:,k) = dqr(t(k));
-        ddq(:,k) = ddqr(t(k));
+    for k = 1:length(s)
+        q(:,k) = qr(s(k));
+        dq(:,k) = dqr(s(k));
+        ddq(:,k) = ddqr(s(k));
         Jerk(:,k) = (ddq(:,k) - ddq_last)/ds;
         ddq_last = ddq(:,k);
     end
@@ -51,7 +53,16 @@ function plots(parms,y,dt,t)
     title('orbit in q_1, q_2 space')
     plot(q(1,:),q(2,:),LineWidth=1.5);
     plot(q_mid(1),q_mid(2),'p')
-    plot(q(1,1),q(2,1),'p')
+    p0 = qr(0);
+    p1 = qr(1);
+    p2 = qr(2);
+    p3 = qr(3);
+    p4 = qr(4);
+    plot(p0(1),p0(2),'p')
+    plot(p1(1),p1(2),'p')
+    plot(p2(1),p2(2),'p')
+    plot(p3(1),p3(2),'p')
+    plot(p4(1),p4(2),'p')
     xlabel('\(q_1\)','Interpreter','latex');
     ylabel('\(q_2\)','Interpreter','latex',Rotation=0);
     hold off
@@ -63,7 +74,16 @@ function plots(parms,y,dt,t)
     grid on
     title('orbit in q_1, q_2 space')
     plot(dq(1,:),dq(2,:),LineWidth=1.5);
-    plot(dq(1,1),dq(2,1),'p')
+    p0 = dqr(0);
+    p1 = dqr(1);
+    p2 = dqr(2);
+    p3 = dqr(3);
+    p4 = dqr(4);
+    plot(p0(1),p0(2),'p')
+    plot(p1(1),p1(2),'p')
+    plot(p2(1),p2(2),'p')
+    plot(p3(1),p3(2),'p')
+    plot(p4(1),p4(2),'p')
     xlabel('\(q_1\)','Interpreter','latex');
     ylabel('\(q_2\)','Interpreter','latex',Rotation=0);
     hold off
@@ -104,6 +124,8 @@ function plots(parms,y,dt,t)
     plot(dq(1,:),dq(2,:),LineWidth=2.5,LineStyle='--');
     plot(y(:,3),y(:,4),LineWidth=1.5);
     plot(dq(1,1),dq(2,1),'p')
+    plot(dq(1,2/dt),dq(2,2/dt),'p')
+    plot(dq(1,3/dt),dq(2,3/dt),'p') 
     plot(y(1,3),y(1,4),'p')
     xlabel('\(\dot{q}_1\)','Interpreter','latex');
     ylabel('\(\dot{q}_2\)','Interpreter','latex',Rotation=0);
@@ -115,8 +137,8 @@ function plots(parms,y,dt,t)
     hold on
     grid on
     title ('desired path q')
-    plot(t,q(1,:),LineWidth=2.5);
-    plot(t,q(2,:),LineWidth=2.5);
+    plot(s,q(1,:),LineWidth=2.5);
+    plot(s,q(2,:),LineWidth=2.5);
     legend('\(q_1\)','\(q_2\)',Interpreter='latex')
     xlabel('s');
     ylabel('\(q_2\)','Interpreter','latex',Rotation=0);
@@ -127,8 +149,8 @@ function plots(parms,y,dt,t)
     hold on
     grid on
     title ('desired path dq')
-    plot(t,dq(1,:),LineWidth=2.5);
-    plot(t,dq(2,:),LineWidth=2.5);
+    plot(s,dq(1,:),LineWidth=2.5);
+    plot(s,dq(2,:),LineWidth=2.5);
     legend('\(q_1\) velocity','\(q_2\) velocity',Interpreter='latex')
     xlabel('s');
     ylabel('\(\dot{q}_2\)','Interpreter','latex',Rotation=0);
@@ -140,8 +162,8 @@ function plots(parms,y,dt,t)
     hold on
     grid on
     title ('desired path ddq')
-    plot(t,ddq(1,:),LineWidth=2.5);
-    plot(t,ddq(2,:),LineWidth=2.5);
+    plot(s,ddq(1,:),LineWidth=2.5);
+    plot(s,ddq(2,:),LineWidth=2.5);
     legend('\(q_1\) acceleration','\(q_2\) acceleration',Interpreter='latex')
     xlabel('s');
     ylabel('\(\ddot{q}_2\)','Interpreter','latex',Rotation=0);
@@ -152,8 +174,8 @@ function plots(parms,y,dt,t)
     hold on
     grid on
     title ('desired path jerk')
-    plot(t,Jerk(1,:),LineWidth=2.5);
-    plot(t,Jerk(2,:),LineWidth=2.5);
+    plot(s,Jerk(1,:),LineWidth=2.5);
+    plot(s,Jerk(2,:),LineWidth=2.5);
     legend('\(q_1\) jerk','\(q_2\) jerk',Interpreter='latex')
     xlabel('s');
     ylabel('\(q^{(3)}_2\)','Interpreter','latex',Rotation=0);

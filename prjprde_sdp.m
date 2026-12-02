@@ -37,8 +37,8 @@ function [K, Rfun, info,C0v,Civ,Div] = prjprde_sdp(sT, n, m, order, l, fcn, opts
 if nargin < 7, opts = struct; end
 if ~isfield(opts,'Q'),      opts.Q = @(s) eye(n); end
 if ~isfield(opts,'Gamma'),  opts.Gamma = eye(m);  end
-if ~isfield(opts,'kappa'),  opts.kappa = @(s) 1;  end
-if ~isfield(opts,'solver'), opts.solver = '';     end
+if ~isfield(opts,'kappa'),  opts.kappa = @(s) 0;  end
+if ~isfield(opts,'solver'), opts.solver = 'mosek';end
 if ~isfield(opts,'verbose'),opts.verbose = 0;     end
 
 yalmip('clear');

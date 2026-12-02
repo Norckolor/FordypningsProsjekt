@@ -25,7 +25,7 @@ save("parms.mat","parms");
 tic
 % [K,Rfun,Info,C0v,Civ,Div] = MakeController(parms);
 % save("Kontroller_info\K.mat","K")
-%save("Kontroller_info\Rfun.mat","Rfun")
+% save("Kontroller_info\Rfun.mat","Rfun")
 % save("Kontroller_info\info.mat","Info")
 % save("Kontroller_info\C0v.mat","C0v")
 % save("Kontroller_info\Civ.mat","Civ")
@@ -35,14 +35,15 @@ toc
 %% simulate:
 
 dt = 0.01;
-x0 =    [1.2;
-        2.4;
-        -1.2;
-        0];
-% x0 = [parms.Path_obj.qr(0);
-%       parms.Path_obj.dqr(0)];
+% x0 =    [1.2;
+%         2.4;
+%         -1.2;
+%         0];
+start_disturbance = [0.1;0.1;-0.1;-0.1];
+x0 = [parms.Path_obj.qr(0);
+      parms.Path_obj.dqr(0)] + start_disturbance;
 
-t = 0:dt:20;
+t = 0:dt:10;
 opt = odeset('RelTol',1e-7);
 disp('start sim');
 tic
@@ -79,24 +80,23 @@ Bs = @(s) [0 0;
 F = @(s) [parms.Path_obj.dh(s);
           parms.Path_obj.ddh(s)];
 P = @(s) Dp(xs(s),s,A,parms);
-eps = @(s) eye(4) - F(s)*P(s);
+Eperp = @(s) eye(4) - F(s)*P(s);
 f_ = @(s) F(s)*parms.Path_obj.rho(s);
 Acl = @(s) As(s) + Bs(s)*K(s);
 
 Aperp = @(s) As(s) - ((f_(s)*f_(s)')/(f_(s)'*A*f_(s))) *(A*As(s)+As(s)'*A);
-Bperp = @(s) eps(s) * Bs(s);
+Bperp = @(s) Eperp(s) * Bs(s);
 Q = @(s) eye(4) + 1*Rfun(s) + Rfun(s)*Bperp(s)*eye(2)*Bperp(s)'*Rfun(s);
 rho = @(s) parms.Path_obj.rho(s);
-LHS = @(s) eps(s)'*( Acl(s)'*eps(s)'*A + A*eps(s)*Acl(s) + Q(s) )*eps(s);
 
 R_old = Rfun(0);
-dh = 0.001;
+dh = 0.01;
 s = 0:dh:4;
 LHS_v = zeros(4,4,length(s));
 for i = 1:length(s)
     dRfun = (Rfun(s(i)) - R_old)/dh;
 
-    LHS_v(:,:,i) = eps(s(i))'*( rho(s(i))*dRfun + Aperp(s(i))'*Rfun(s(i)) + Rfun(s(i))*Aperp(s(i)) + eye(4) + Rfun(s(i)) - Rfun(s(i))*Bperp(s(i))*eye(2)*Bperp(s(i))'*Rfun(s(i)) )*eps(s(i));
+    LHS_v(:,:,i) = Eperp(s(i))'*( rho(s(i))*dRfun + Aperp(s(i))'*Rfun(s(i)) + Rfun(s(i))*Aperp(s(i)) + eye(4) + 0*Rfun(s(i)) - Rfun(s(i))*Bperp(s(i))*eye(2)*Bperp(s(i))'*Rfun(s(i)) )*Eperp(s(i));
 
     R_old = Rfun(s(i));
 end
