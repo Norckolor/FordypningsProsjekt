@@ -33,10 +33,12 @@ function dxdt = SystemDynamics(t,x,K,parms)
     % s = path_length*theta_bar/(2*pi); 
     
     %%% with optimization
-    A = 4*eye(n);
+    A = @(s) eye(4);
 
     %(x-xr)'A(x-xr)
-    func = @(s) (q-qr(s))'*A*(q-qr(s)) + (dq-dqr(s))'*A*(dq-dqr(s));
+    e_perp = @(s) [q-qr(s);
+                   dq-dqr(s)];
+    func = @(s) e_perp(s)'*A(s)*e_perp(s);
     
     %(q-qr)'A(q-qr)
     %func = @(s) (q-qr(s))'*A*(q-qr(s)); 
