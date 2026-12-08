@@ -18,20 +18,6 @@ function dxdt = SystemDynamics(t,x,K,parms)
     end
     %% Projection:
 
-    %%% With atan2 :
-    %finding theta offset
-    % qr0_bar = qr(0) - qr_mid;
-    % theta0 = atan2(qr0_bar(2),qr0_bar(1));
-    % theta0 = mod(theta0,2*pi);
-    % 
-    % q_bar = q-qr_mid; 
-    % theta = atan2(q_bar(2),q_bar(1));
-    % theta = mod(theta,2*pi);
-    % 
-    % theta_bar = mod(-(theta-theta0),2*pi);
-    % 
-    % s = path_length*theta_bar/(2*pi); 
-    
     %%% with optimization
     A = @(s) eye(4);
 
@@ -40,9 +26,6 @@ function dxdt = SystemDynamics(t,x,K,parms)
                    dq-dqr(s)];
     func = @(s) e_perp(s)'*A(s)*e_perp(s);
     
-    %(q-qr)'A(q-qr)
-    %func = @(s) (q-qr(s))'*A*(q-qr(s)); 
-
     opts = optimoptions('fminunc','Display','off');
     s = fminunc(func,x0,opts);
     x0 = s;

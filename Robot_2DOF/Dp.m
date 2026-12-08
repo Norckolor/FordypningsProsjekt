@@ -8,8 +8,7 @@ function Dp = Dp(x,s,A,parms)
     
     %only added for structure is e=0 when function is in use;
     e = x - xs;
-    dF = 0; %this does not matter since i only use this function when x-xs = 0
-    Dp = (F'*A)/(F'*A*F - e'*A*dF);
+    Dp = (F'*A)/(F'*A*F);
 
 
 end

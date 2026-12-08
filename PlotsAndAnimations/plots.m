@@ -101,34 +101,35 @@ function plots(parms,y,dt,t)
     
     %% actual path taken
     %%% plot desired path and actual path
-    figure name 'walked path q'
+    figure name 'walked path q1'
     hold on
     grid on
-    title ('walked path q')
-    plot(q(1,:),q(2,:),LineWidth=2.5,LineStyle='--');
-    plot(y(:,1),y(:,2),LineWidth=1.5);
-    plot(q_mid(1),q_mid(2),'p')
-    plot(q(1,1),q(2,1),'p')
-    plot(q(1,2/dt),q(2,2/dt),'p')
-    plot(q(1,3/dt),q(2,3/dt),'p') 
-    plot(y(1,1),y(1,2),'p')
+    title ('walked path q1')
+    plot(q(1,:),dq(1,:),LineWidth=2.5,LineStyle='--');
+    plot(y(:,1),y(:,3),LineWidth=1.5);
+    plot(q(1,1),dq(1,1),'p')
+    plot(q(1,2/dt),dq(1,2/dt),'p')
+    plot(q(1,3/dt),dq(1,3/dt),'p') 
+    plot(q(1,4/dt),dq(1,4/dt),'p') 
+    plot(y(1,1),y(1,3),'p')
     xlabel('\(q_1\)','Interpreter','latex');
-    ylabel('\(q_2\)','Interpreter','latex',Rotation=0);
+    ylabel('\(\dot{q}_1\)','Interpreter','latex',Rotation=0);
     hold off
     
     %%% plot desired path and actual path dq
-    figure name 'walked path dq'
+    figure name 'walked path q2'
     hold on
     grid on
-    title ('walked path dq')
-    plot(dq(1,:),dq(2,:),LineWidth=2.5,LineStyle='--');
-    plot(y(:,3),y(:,4),LineWidth=1.5);
-    plot(dq(1,1),dq(2,1),'p')
-    plot(dq(1,2/dt),dq(2,2/dt),'p')
-    plot(dq(1,3/dt),dq(2,3/dt),'p') 
-    plot(y(1,3),y(1,4),'p')
-    xlabel('\(\dot{q}_1\)','Interpreter','latex');
-    ylabel('\(\dot{q}_2\)','Interpreter','latex',Rotation=0);
+    title ('walked path q2')
+    plot(q(2,:),dq(2,:),LineWidth=2.5,LineStyle='--');
+    plot(y(:,2),y(:,4),LineWidth=1.5);
+    plot(q(2,1),dq(2,1),'p')
+    plot(q(2,2/dt),dq(2,2/dt),'p')
+    plot(q(2,3/dt),dq(2,3/dt),'p') 
+    plot(q(2,4/dt),dq(2,4/dt),'p') 
+    plot(y(1,2),y(1,4),'p')
+    xlabel('\(q_1\)','Interpreter','latex');
+    ylabel('\(\dot{q}_1\)','Interpreter','latex',Rotation=0);
     hold off
     
     %% desired paths in s
