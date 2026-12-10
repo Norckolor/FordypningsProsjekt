@@ -25,20 +25,19 @@ function plots(parms,y,dt,t)
     
     %% phase plane
     %%% plot phase planes:
-    figure name 'q dq'
-    subplot(2,1,1);
+    figure name 'q_1 trajectory'
     hold on
     grid on
-    title('phase plane nominal q_1')
+    title('Planed trajectory $q_1$',Interpreter='latex')
     plot(q(1,:),dq(1,:),LineWidth=1.5);
     xlabel('\(q_1\)','Interpreter','latex');
     ylabel('\(\dot{q}_1\)','Interpreter','latex',Rotation=0);
     hold off
     
-    subplot(2,1,2);
+    figure name 'q_2 trajectory'
     hold on
     grid on
-    title('phase plane nominal q_2')
+    title('Planed trajectory $q_2$',Interpreter='latex')
     plot(q(2,:),dq(2,:),LineWidth=1.5);
     xlabel('\(q_2\)','Interpreter','latex');
     ylabel('\(\dot{q}_2\)','Interpreter','latex',Rotation=0);
@@ -101,10 +100,10 @@ function plots(parms,y,dt,t)
     
     %% actual path taken
     %%% plot desired path and actual path
-    figure name 'walked path q1'
+    figure name 'phase plane q1'
     hold on
     grid on
-    title ('walked path q1')
+    title ('Phase plane q_1',Interpreter='latex')
     plot(q(1,:),dq(1,:),LineWidth=2.5,LineStyle='--');
     plot(y(:,1),y(:,3),LineWidth=1.5);
     plot(q(1,1),dq(1,1),'p')
@@ -117,10 +116,10 @@ function plots(parms,y,dt,t)
     hold off
     
     %%% plot desired path and actual path dq
-    figure name 'walked path q2'
+    figure name 'phase plane q2'
     hold on
     grid on
-    title ('walked path q2')
+    title ('Phase plane q_2',Interpreter='latex')
     plot(q(2,:),dq(2,:),LineWidth=2.5,LineStyle='--');
     plot(y(:,2),y(:,4),LineWidth=1.5);
     plot(q(2,1),dq(2,1),'p')
@@ -128,8 +127,8 @@ function plots(parms,y,dt,t)
     plot(q(2,3/dt),dq(2,3/dt),'p') 
     plot(q(2,4/dt),dq(2,4/dt),'p') 
     plot(y(1,2),y(1,4),'p')
-    xlabel('\(q_1\)','Interpreter','latex');
-    ylabel('\(\dot{q}_1\)','Interpreter','latex',Rotation=0);
+    xlabel('\(q_2\)','Interpreter','latex');
+    ylabel('\(\dot{q}_2\)','Interpreter','latex',Rotation=0);
     hold off
     
     %% desired paths in s

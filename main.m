@@ -24,14 +24,16 @@ save("parms.mat","parms");
 %% Make controller:
 kp = -20; %it's da magic number
 kd = -20;
-K = @(s) [kp*ones(2,2), kd*ones(2,2)];
+K = @(s) [kp*ones(2,2), kd*ones(2,2)]; %transverse controller
+
+% K = @(s) [kp*eye(2,2), kd*eye(2,2)]; %tracking controller
 %% simulate:
 
 dt = 0.01;
-% x0 =    [1.2;
-%         2.4;
-%         -1.2;
-%         0];
+% x0 =    [-1;
+%         1.8;
+%         -1;
+%         1];
 start_disturbance = [0.1;0.1;-0.1;-0.1];
 x0 = [parms.Path_obj.qr(0);
       parms.Path_obj.dqr(0)] + start_disturbance;
@@ -48,6 +50,12 @@ disp(['end sim in ',num2str(sim_time),'s'])
 %% plots and animation
 show_animaiton = 0;
 show_plots = 1;
+s = 0:dt:4;
+
+% y_ = zeros(length(s),2);
+% for i = 1:length(s)
+%     y_(i,:) = parms.Path_obj.qr(s(i))';
+% end
 
 if show_animaiton 
     animate2DOF(parms,y,dt, ...
@@ -58,7 +66,6 @@ end
 if show_plots
     plots(parms,y,dt,t)
 end
-
 %% stability
 % setup needed A_cl:
 xs = @(s) [parms.Path_obj.qr(s);
@@ -86,15 +93,15 @@ N = length(s_bar);
 
 b_in = @(t,i,order) nchoosek(order,i)*(t^i)*(1-t)^(order-i);
 
-L0 = sdpvar(4,4);
-L1 = sdpvar(4,4);
-L2 = sdpvar(4,4);
+L0 = sdpvar(4,4,'symmetric');
+L1 = sdpvar(4,4,'symmetric');
+L2 = sdpvar(4,4,'symmetric');
 L = @(t) b_in(t,0,2)*L0 + b_in(t,1,2)*L1 + b_in(t,2,2)*L2;
 dL = @(t) 2*( b_in(t,0,1)*(L1 - L0) + b_in(t,1,1)*(L2-L1) );
 
-Q0 = sdpvar(4,4);
-Q1 = sdpvar(4,4);
-Q2 = sdpvar(4,4);
+Q0 = sdpvar(4,4,'symmetric');
+Q1 = sdpvar(4,4,'symmetric');
+Q2 = sdpvar(4,4,'symmetric');
 Q = @(t) b_in(t,0,2)*Q0 + b_in(t,1,2)*Q1 + b_in(t,2,2)*Q2;
 
 % K0 = sdpvar(2,4);
@@ -126,6 +133,7 @@ sb = 0:0.01:1;
 LHS =  @(s) value(stab(s));
 LHS_v = zeros(4,4,length(sb));
 LHS_eig_v = zeros(4,length(sb));
+LHS_sym = @(s) (LHS(s) + LHS(s)')/2;
 
 Q_ = @(s) value(Q(s));
 Q_eig_v = zeros(4,length(sb));
@@ -141,72 +149,80 @@ for i = 1:length(sb)
     Aperp_v(:,:,i) = Aperp(4*sb(i));
     Bperp_v(:,:,i) = Bperp(4*sb(i))*K(4*sb(i));
     LHS_v(:,:,i) = LHS(sb(i));
-    LHS_eig_v(:,i) = eig(LHS(sb(i))); 
+    LHS_eig_v(:,i) = eig(LHS_sym(sb(i))); 
     Q_eig_v(:,i) = eig(Q_(sb(i))); 
     L_eig_v(:,i) = eig(L_(sb(i))); 
 end
-figure Name 'Eigenvalue LHS'
-for j = 1:4
-    data = LHS_eig_v(j,:);
-    subplot(4,1,j)
-    plot(sb,data)
-end
-
-figure Name 'Eigenvalue Q'
-for j = 1:4
-    data = Q_eig_v(j,:);
-    subplot(4,1,j)
-    plot(sb,data)
-end
 
 
-figure Name 'Eigenvalue L'
-for j = 1:4
-    data = L_eig_v(j,:);
-    subplot(4,1,j)
-    plot(sb,data)
-end
 
-figure Name 'Aperp'
-i = 1;
+figure('Name', 'Eigenvalues')
+sgtitle('Eigenvalues')
 for j = 1:4
-    for k = 1:4
-        data = squeeze(Aperp_v(j,k,:));
-        subplot(4,4,i)
-        plot(sb,data)
-        i = i+1;
+    
+    % Q eigenvalues
+    subplot(4,3,3*j-2)
+    plot(sb, Q_eig_v(j,:))
+    xlabel('$\bar{s}$', 'Interpreter', 'latex')
+    ylabel(['$\lambda_',num2str(j),'$'],'Interpreter', 'latex', 'Rotation', 0)
+    
+    if j == 1
+        title('Q', 'FontWeight', 'bold')
     end
-end
-
-figure Name 'BsK'
-i = 1;
-for j = 1:4
-    for k = 1:4
-        data = squeeze(Bperp_v(j,k,:));
-        subplot(4,4,i)
-        plot(sb,data)
-        i = i+1;
+    grid on
+    
+    % L eigenvalues
+    subplot(4,3,3*j-1)
+    plot(sb, L_eig_v(j,:))
+    xlabel('$\bar{s}$', 'Interpreter', 'latex')
+    ylabel(['$\lambda_',num2str(j),'$'],'Interpreter', 'latex', 'Rotation', 0)
+    
+    if j == 1
+        title('L', 'FontWeight', 'bold')
     end
-end
-
-figure Name 'Acl'
-i = 1;
-for j = 1:4
-    for k = 1:4
-        data = squeeze(Acl_v(j,k,:));
-        subplot(4,4,i)
-        plot(sb,data)
-        i = i+1;
+    grid on
+    
+    % Vdot eigenvalues
+    subplot(4,3,3*j)
+    plot(sb, LHS_eig_v(j,:))
+    xlabel('$\bar{s}$', 'Interpreter', 'latex')
+    ylabel(['$\lambda_',num2str(j),'$'],'Interpreter', 'latex', 'Rotation', 0)
+    
+    if j == 1
+        title('$\dot{V}_{sym}$', 'Interpreter', 'latex', 'FontWeight', 'bold')
     end
+    grid on
 end
-
-figure Name 'PrjPRDE'
-i = 1;
-for j = 1:4
-    for k = 1:4
-        data = squeeze(LHS_v(j,k,:));
-        subplot(4,4,i)
-        plot(sb,data)
-        i = i+1;
-    end
-end
+% figure Name 'Aperp'
+% i = 1;
+% for j = 1:4
+%     for k = 1:4
+%         data = squeeze(Aperp_v(j,k,:));
+%         subplot(4,4,i)
+%         plot(sb,data)
+%         i = i+1;
+%     end
+% end
+% 
+% figure Name 'BsK'
+% i = 1;
+% for j = 1:4
+%     for k = 1:4
+%         data = squeeze(Bperp_v(j,k,:));
+%         subplot(4,4,i)
+%         plot(sb,data)
+%         i = i+1;
+%     end
+% end
+% 
+% figure Name 'Acl'
+% i = 1;
+% for j = 1:4
+%     for k = 1:4
+%         data = squeeze(Acl_v(j,k,:));
+%         subplot(4,4,i)
+%         plot(sb,data)
+%         i = i+1;
+%     end
+% end
+% 
